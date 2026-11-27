@@ -1,0 +1,40 @@
+# 凭证与运行产物（绝对不能提交）
+data.json
+data.json.tmp
+data.json.bak
+stoken.json
+tokens.json
+token_v4.json
+mhy_cookies.json
+qr_login_cookies.json
+risk_ticket.json
+
+# 打包产物
+dist/
+build/
+*.spec
+*.exe
+
+# 运行时临时目录
+_gt/
+__pycache__/
+*.pyc
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 临时文件
+*.tmp
+*.log
+in.txt
+out*.txt
+err*.txt
+
+# 第三方克隆与本地产物
+liver3rd/
+smali/
+_gt/
+docs/*.png

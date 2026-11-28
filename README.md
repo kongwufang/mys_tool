@@ -50,16 +50,49 @@ pyinstaller --onefile --console --name miyoushe_tool_full \
 ## 目录结构
 
 ```
-mhy_cli.py          交互式 CLI 入口
-mhy_app_login.py    App 密码登录（RSA + DS 签名 + 极验 + 短信风控）
-mhy_qrlogin.py      扫码登录协议（A 端生成 / B 端确认）
-mhy_token.py        Token 刷新（stoken → ltoken / cookie_token）
-mhy_store.py        统一存储 data.json
-mhy_action_ticket.py 网页会话 → action_ticket 通道
-mhy_api_matrix.py   业务接口可用性批量验证
-dexsel.py           从 APK 抽取 dex 字符串池的小工具
-docs/               协议逆向报告
+mys_tool/
+├─ mhy_cli.py              交互式 CLI 入口
+├─ mhy_app_login.py        App 密码登录（RSA + DS 签名 + 极验 + 短信风控）
+├─ mhy_qrlogin.py          扫码登录协议（A 端生成 / B 端确认）
+├─ mhy_token.py            Token 刷新（stoken → ltoken / cookie_token）
+├─ mhy_store.py            统一存储 data.json
+├─ mhy_action_ticket.py    网页会话 → action_ticket 通道
+├─ mhy_api_matrix.py       40 条业务接口可用性批量验证
+├─ reversing/              逆向工程：流程、工具、复现脚本
+│  ├─ README.md            APK → 协议 的完整步骤
+│  ├─ dexsel.py            dex 字符串池抽取（无依赖）
+│  └─ setup_tools.ps1      下载 baksmali 全家桶
+├─ docs/                   协议与实测报告
+│  ├─ 米游社扫码登录协议逆向报告.md
+│  ├─ 米游社接口实测报告.md
+│  └─ liver3rd-项目速览.md
+└─ third_party/
+   └─ liver3rd             git submodule（早期研究的第三方米游社客户端）
 ```
+
+## 逆向工程
+
+完整流程写在 [`reversing/README.md`](reversing/README.md)：
+
+```bash
+# 1. 先从 APK 里扫字符串池，快速拿到全部接口路径
+python reversing/dexsel.py mihoyobbs.apk "QRLogin,ma-cn-passport"
+
+# 2. 下载反汇编器
+pwsh reversing/setup_tools.ps1
+
+# 3. 反汇编 classes5.dex（通行证 SDK 都在这）
+java -cp "reversing\libs\baksmali.jar;..." org.jf.baksmali.Main d classes5.dex -o out5
+```
+
+关键类：
+
+| 类 | 作用 |
+|---|---|
+| `login/qr/QRLoginApiService` | Retrofit 接口，注解里直接写着路径与 header 名 |
+| `login/qr/PorteQRLoginManager` | 扫码的业务编排 |
+| `network/RequestUtils` | **DS 签名算法 + salt** |
+| `login/LoginApiService` | 登录/会话接口全集 |
 
 ## 技术要点
 

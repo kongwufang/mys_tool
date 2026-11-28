@@ -20,6 +20,11 @@ _gt/
 __pycache__/
 *.pyc
 
+# 逆向工具下载的 jar（用 reversing/setup_tools.ps1 现下）
+reversing/libs/
+reversing/out*/
+*.dex
+
 # 编辑器 / 系统
 .vscode/
 .idea/
@@ -32,9 +37,3 @@ Thumbs.db
 in.txt
 out*.txt
 err*.txt
-
-# 第三方克隆与本地产物
-liver3rd/
-smali/
-_gt/
-docs/*.png
